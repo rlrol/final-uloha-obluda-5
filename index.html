@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef2f7" />
+  <title>Závěrečná úloha FINAL - přeposlání balíku</title>
+  <style>
+    :root {
+      --bg-base: #eef2f7;
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-shadow: 0 12px 34px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --ios-blue: #007aff;
+      --ios-green: #34c759;
+      --ios-green-dark: #168a39;
+      --ios-green-bg: rgba(226, 250, 233, 0.86);
+      --ios-green-border: rgba(52, 199, 89, 0.42);
+      --ios-red: #ff3b30;
+      --ios-orange: #ff9500;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 10% 5%, rgba(0, 122, 255, 0.14), transparent 44%),
+        radial-gradient(circle at 90% 18%, rgba(52, 199, 89, 0.11), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(90, 200, 250, 0.13), transparent 46%);
+      background-attachment: fixed;
+      min-height: 100dvh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 14px max(42px, env(safe-area-inset-bottom));
+    }
+
+    /* Intro card */
+    .hero-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+      padding: 22px 20px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 5.6vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      color: var(--text-primary);
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ios-blue);
+      line-height: 1.48;
+    }
+
+    .ios-divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.14), transparent);
+      margin: 16px 0;
+    }
+
+    .hero-info {
+      margin: 0;
+      font-size: 14.8px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Phase Cards with Blue / Green Stripe */
+    .phase-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-left: 6px solid var(--ios-blue);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+      padding: 20px 18px 20px 20px;
+      margin-bottom: 18px;
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .phase-card.completed {
+      background: var(--ios-green-bg);
+      border-color: var(--ios-green-border);
+      border-left: 6px solid var(--ios-green);
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .phase-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .phase-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 122, 255, 0.12);
+      color: var(--ios-blue);
+    }
+
+    .phase-card.completed .phase-badge {
+      background: rgba(52, 199, 89, 0.2);
+      color: var(--ios-green-dark);
+    }
+
+    .phase-text {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.56;
+    }
+
+    /* Choice Buttons in Phase 1 & Alternative Step 6 */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      border-radius: 17px;
+      padding: 14px 15px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s var(--spring);
+      line-height: 1.4;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.985);
+    }
+
+    .choice-btn.selected {
+      background: rgba(0, 122, 255, 0.1);
+      border-color: var(--ios-blue);
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.16);
+      color: #004ea8;
+    }
+
+    .choice-check {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(15, 23, 42, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: transparent;
+      transition: all 0.2s var(--spring);
+    }
+
+    .choice-btn.selected .choice-check {
+      background: var(--ios-blue);
+      border-color: var(--ios-blue);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .choice-check svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: 3;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      min-height: 50px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      line-height: 1.3;
+      transition: transform 0.15s var(--spring), background-color 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #1b88ff 0%, #007aff 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34c759 0%, #24a846 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(52, 199, 89, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-gray {
+      background: rgba(120, 120, 128, 0.16);
+      color: var(--text-primary);
+    }
+
+    .btn-danger-soft {
+      background: rgba(255, 59, 48, 0.12);
+      color: #c9241b;
+      border: 1px solid rgba(255, 59, 48, 0.24);
+    }
+
+    .btn-warning-soft {
+      background: rgba(255, 149, 0, 0.14);
+      color: #9e5a00;
+      border: 1px solid rgba(255, 149, 0, 0.26);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Phase 1 saved box */
+    .saved-place-box {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(52, 199, 89, 0.26);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      font-size: 15.5px;
+      color: var(--text-primary);
+    }
+
+    .wait-notice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 15px;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* Completion Banner */
+    .done-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: rgba(52, 199, 89, 0.16);
+      border: 1px solid rgba(52, 199, 89, 0.34);
+      color: var(--ios-green-dark);
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 14px;
+    }
+
+    .done-banner-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ios-green);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Guide images: preserve natural proportions without stretching or breaking layout */
+    .guide-images {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .guide-image {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Overlay Modals (iOS 27 Glass Sheet) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: overlayIn 0.22s ease;
+    }
+
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.26);
+      padding: 22px 20px;
+      animation: modalPop 0.28s var(--spring);
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .modal-close-x {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(120, 120, 128, 0.16);
+      color: var(--text-secondary);
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .modal-step-badge {
+      display: inline-block;
+      margin: 4px 0 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(0, 122, 255, 0.12);
+      color: var(--ios-blue);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-body p {
+      margin: 0 0 11px 0;
+      font-size: 15.5px;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .modal-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .pin-highlight {
+      margin: 16px 0 6px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(0, 122, 255, 0.09);
+      border: 1.5px solid rgba(0, 122, 255, 0.25);
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #004ea8;
+      word-break: break-all;
+    }
+
+    .info-subbox {
+      margin: 14px 0;
+      padding: 14px 15px;
+      border-radius: 17px;
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      font-size: 14.5px;
+    }
+
+    .info-subbox .code-line {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 122, 255, 0.2);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .small-muted-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(120, 120, 128, 0.08);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .branch-highlight {
+      margin-top: 14px;
+      padding: 15px;
+      border-radius: 18px;
+      background: rgba(255, 149, 0, 0.11);
+      border: 1.5px solid rgba(255, 149, 0, 0.34);
+      color: #4a2b00;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .branch-highlight ol {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+    }
+
+    .branch-highlight li {
+      margin-bottom: 5px;
+    }
+
+    .error-red {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 59, 48, 0.11);
+      border: 1px solid rgba(255, 59, 48, 0.28);
+      color: var(--ios-red);
+      font-weight: 700;
+      font-size: 14.8px;
+    }
+
+    /* Camera UI */
+    .camera-stage {
+      margin: 14px 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0b0f17;
+      position: relative;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .camera-video {
+      display: block;
+      width: 100%;
+      max-height: 52dvh;
+      object-fit: cover;
+      background: #000000;
+    }
+
+    .camera-preview-img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 48dvh;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .quality-question {
+      margin: 14px 0 4px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(0, 122, 255, 0.22);
+      border-top-color: var(--ios-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .locked-note {
+      padding: 14px 15px;
+      border-radius: 15px;
+      background: rgba(0, 122, 255, 0.08);
+      color: #004ea8;
+      font-size: 14.8px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 420px) {
+      .hero-card, .phase-card {
+        padding: 17px 15px;
+        border-radius: 22px;
+      }
+      .modal-card {
+        padding: 18px 16px;
+        border-radius: 24px;
+      }
+      .btn-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Úvodní hlavička -->
+    <section class="hero-card">
+      <h1>Závěrečná úloha FINAL - přeposlání balíku</h1>
+      <p class="hero-lead">Poslední úloha. Stačí ji splnit a máte hotovo. Vaše volba bude plně platná a potvrzená bez výhrad.</p>
+      <hr class="ios-divider" />
+      <p class="hero-info">
+        Bez poplatků. Obdržíte sadu s vytištěným samolepícím štítkem pro odeslání a číselný PIN / číslo zásilky k odeslání. Nepotřebujete fixu ani krabici. V uvedeném termínu vyzvednete připravený balík (malý) v PPL boxu Dub nad Moravou (za rohem obecního úřadu / prodejny Coop). Instrukce k vyzvednutí jsou k dispozici na této stránce. Po vyzvednutí balík označíte poskytnutým štítkem (donese předem Adam) a balík zase odešlete. Balík vůbec nedonesete domů. Odeslat jej může pouze pomocí PPL, tedy v PPL boxu (kde jej vyzvednete), PPL Prodom Šilha, nebo jej autobusem převést a PPL u Zuzinky. Pokud jej budete převážet k Zuzince, ujistěte se a zařiďte si, aby Vás ten den nebrala mama. Případně jej odešlete v Dubě.
+      </p>
+    </section>
+
+    <!-- FÁZE 1 -->
+    <section id="phase1Card" class="phase-card">
+      <div class="phase-header">
+        <h2 class="phase-title">Fáze 1: Odkud Vy chcete balík odeslat?</h2>
+        <span id="phase1Badge" class="phase-badge">Probíhá</span>
+      </div>
+      <div id="phase1Body"></div>
+    </section>
+
+    <!-- FÁZE 2 -->
+    <section id="phase2Card" class="phase-card">
+      <div class="phase-header">
+        <h2 class="phase-title">Fáze 2: Vyzvednutí balíku (4.1.2027)</h2>
+        <span id="phase2Badge" class="phase-badge">Čeká</span>
+      </div>
+      <div id="phase2Body"></div>
+    </section>
+
+    <!-- FÁZE 3 -->
+    <section id="phase3Card" class="phase-card">
+      <div class="phase-header">
+        <h2 class="phase-title">Fáze 3: Odeslání balíku (nejpozději do 5.1.2027 do 19:00)</h2>
+        <span id="phase3Badge" class="phase-badge">Čeká</span>
+      </div>
+      <div id="phase3Body"></div>
+    </section>
+
+  </div>
+
+  <!-- Univerzální překryvné okno (Alert / Potvrzení / Průvodce) -->
+  <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC3j3BB30F155Papw7Xhxgu76isGiRmMJU",
+      authDomain: "myproject-2027-57c6a.firebaseapp.com",
+      databaseURL: "https://myproject-2027-57c6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "myproject-2027-57c6a",
+      storageBucket: "myproject-2027-57c6a.firebasestorage.app",
+      messagingSenderId: "826315432039",
+      appId: "1:826315432039:web:0f6c4df3ed11ae3c7634c2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Definice podacích míst
+    const PLACES = {
+      box: {
+        key: "box",
+        buttonLabel: "Odešlu z PPL boxu Dub nad Moravou (za rohem Coop / obecního úřadu)",
+        fullName: "PPL box, Dub nad Moravou (za rohem Coop / obecního úřadu)",
+        phase1Info: "Postupem odeslání z boxu Vás tato stránka postupně intuitivně provede. Zabere to jen chvíli (cca 1 - 2 minuty). Připravte se tak, aby pak maminka nic neřešila, ideálně můžete jet autobusem a pravděpodobně to stihnete (v závislosti na tom, za jak dlouho jede), případně řekněte mamince, že si s kamarádkou zajdete na něco do Coopu - vadit jí to nebude a máte získaný čas."
+      },
+      prodom: {
+        key: "prodom",
+        buttonLabel: "Odešlu z PPL Prodom Šilha Dub nad Moravou",
+        fullName: "PPL Prodom Šilha, Dub nad Moravou",
+        phase1Info: "Volba je uložena. Počítejte s delším potřebným časem, který je nutný pro dojití k Prodomu a zpět. Výrazně doporučuji si domluvit, že jedete autobusem (ujistěte se, že to stíháte) a nebo se domluvte s maminkou, že si zajdete s kamarádkou na něco do Coopu - pak získáte čas navíc."
+      },
+      zuzinka: {
+        key: "zuzinka",
+        buttonLabel: "Odešlu z PPL Potraviny u Zuzinky Čertoryje",
+        fullName: "PPL Potraviny u Zuzinky, Čertoryje 210",
+        phase1Info: "Volba je uložena. Varování: Ujistěte se, že pro Vás maminka nepřijede ke škole nebo že nezmění plán a nepřijede - jinak se k Zuzince moc nedostanete. Pokud jedete autobusem a máte to jisté, stačí jít kolem Zuzinky a balík tam odešlete. Je to rychlé a pohodlné, balík je malý. Dobře se nese, možná se vleze i do tašky. Ujistěte se, že jedete autobusem..."
+      }
+    };
+
+    // Lokální stav aplikace synchronizovaný s Firebase
+    let zakladniData = {
+      P_cislo_zasilky: "",
+      P_kod_vyzvednuti: "",
+      O_cislo_zasilky: "",
+      O_pin_odeslani_CZ: ""
+    };
+
+    let userState = {
+      vybrane_misto_key: null,
+      vybrane_misto_nazev: null,
+      faze1_hotovo: false,
+      faze1_nekdy_ulozeno: false,
+      faze2_hotovo: false,
+      faze3_hotovo: false,
+      faze3_misto_dokonceni: null
+    };
+
+    // Lokální UI proměnné
+    let tempSelectedPlaceKey = null;
+    let isEditingPhase1 = false;
+    let isWaitingChangePlace = false;
+    let activeCameraStream = null;
+    let lastTimestampMs = 0;
+
+    // Interní proměnné průvodce Fáze 3
+    let phase3EmailChoice = null;
+    let phase3SelectedLocker = null;
+
+    // DOM prvky
+    const phase1Card = document.getElementById("phase1Card");
+    const phase1Badge = document.getElementById("phase1Badge");
+    const phase1Body = document.getElementById("phase1Body");
+
+    const phase2Card = document.getElementById("phase2Card");
+    const phase2Badge = document.getElementById("phase2Badge");
+    const phase2Body = document.getElementById("phase2Body");
+
+    const phase3Card = document.getElementById("phase3Card");
+    const phase3Badge = document.getElementById("phase3Badge");
+    const phase3Body = document.getElementById("phase3Body");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalCard = document.getElementById("modalCard");
+
+    // Pomocné funkce
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatCzechDateTime(dateObj) {
+      const d = dateObj.getDate();
+      const m = dateObj.getMonth() + 1;
+      const y = dateObj.getFullYear();
+      const h = dateObj.getHours();
+      const min = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${d}.${m}.${y} v ${h}:${min}`;
+    }
+
+    // Zápis jednoho kroku do složky "resend" s garantovaně rostoucím časovým razítkem
+    async function logResendStep(nazev, extraFields = {}) {
+      let nowMs = Date.now();
+      if (nowMs <= lastTimestampMs) {
+        nowMs = lastTimestampMs + 5;
+      }
+      lastTimestampMs = nowMs;
+
+      const entry = {
+        nazev,
+        datum_cas: formatCzechDateTime(new Date(nowMs)),
+        timestamp: nowMs,
+        ...extraFields
+      };
+
+      await push(ref(db, "resend"), entry);
+    }
+
+    async function saveUserState(patch) {
+      userState = { ...userState, ...patch };
+      await update(ref(db, "user_state"), patch);
+    }
+
+    function stopCamera() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach((track) => track.stop());
+        activeCameraStream = null;
+      }
+    }
+
+    function openModal(htmlContent, { allowCloseButton = false } = {}) {
+      stopCamera();
+      modalCard.innerHTML = htmlContent;
+      if (allowCloseButton) {
+        const closeBtn = modalCard.querySelector(".modal-close-x");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", closeModal);
+        }
+      }
+      modalOverlay.classList.add("open");
+      document.body.classList.add("modal-open");
+      modalCard.scrollTop = 0;
+    }
+
+    function closeModal() {
+      stopCamera();
+      modalOverlay.classList.remove("open");
+      document.body.classList.remove("modal-open");
+      modalCard.innerHTML = "";
+    }
+
+    const CHECK_SVG = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+
+    // =========================================================================
+    // FÁZE 1: VÝBĚR PODACÍHO MÍSTA
+    // =========================================================================
+    function renderPhase1() {
+      const hasSavedChoice = Boolean(userState.faze1_hotovo && userState.vybrane_misto_key && PLACES[userState.vybrane_misto_key]);
+
+      if (hasSavedChoice && !isEditingPhase1) {
+        const place = PLACES[userState.vybrane_misto_key];
+        phase1Card.classList.add("completed");
+        phase1Badge.textContent = "Hotovo ✓";
+
+        phase1Body.innerHTML = `
+          <div class="saved-place-box">
+            Zásilku odešlete z místa: <strong>${escapeHtml(place.fullName)}</strong>
+          </div>
+          <p class="phase-text">${escapeHtml(place.phase1Info)}</p>
+          <div id="changePlaceSlot">
+            ${
+              isWaitingChangePlace
+                ? `<div class="wait-notice"><span class="spinner"></span><span>Počkejte, prosím…</span></div>`
+                : `<button type="button" id="changePlaceBtn" class="btn btn-gray btn-full">Ještě změnit místo</button>`
+            }
+          </div>
+        `;
+
+        const changeBtn = document.getElementById("changePlaceBtn");
+        if (changeBtn) {
+          changeBtn.addEventListener("click", () => {
+            isWaitingChangePlace = true;
+            renderPhase1();
+            setTimeout(() => {
+              isWaitingChangePlace = false;
+              isEditingPhase1 = true;
+              tempSelectedPlaceKey = null;
+              renderPhase1();
+            }, 5000);
+          });
+        }
+        return;
+      }
+
+      // Výběrový režim (první volba nebo změna místa)
+      phase1Card.classList.remove("completed");
+      phase1Badge.textContent = "Vyberte místo";
+
+      const optionsHtml = Object.values(PLACES).map((place) => {
+        const isSelected = tempSelectedPlaceKey === place.key;
+        return `
+          <button type="button" class="choice-btn ${isSelected ? "selected" : ""}" data-place-key="${place.key}">
+            <span>${escapeHtml(place.buttonLabel)}</span>
+            <span class="choice-check">${CHECK_SVG}</span>
+          </button>
+        `;
+      }).join("");
+
+      phase1Body.innerHTML = `
+        <div class="choice-list">${optionsHtml}</div>
+        <button type="button" id="confirmPlaceBtn" class="btn btn-primary btn-full">Potvrdit výběr</button>
+      `;
+
+      phase1Body.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tempSelectedPlaceKey = btn.dataset.placeKey;
+          renderPhase1();
+        });
+      });
+
+      document.getElementById("confirmPlaceBtn").addEventListener("click", () => {
+        if (!tempSelectedPlaceKey || !PLACES[tempSelectedPlaceKey]) {
+          // Překryvné okno - nic není zvoleno
+          openModal(`
+            <div class="modal-top">
+              <h3 class="modal-title">Upozornění</h3>
+            </div>
+            <div class="modal-body" style="margin-top: 10px;">
+              <p>Zvolte prosím jedno místo, odkud zásilku odešlete.</p>
+            </div>
+            <div class="btn-stack">
+              <button type="button" id="alertOkBtn" class="btn btn-primary btn-full">Chápu</button>
+            </div>
+          `);
+          document.getElementById("alertOkBtn").addEventListener("click", closeModal);
+          return;
+        }
+
+        const chosenPlace = PLACES[tempSelectedPlaceKey];
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Varování</h3>
+          </div>
+          <div class="modal-body" style="margin-top: 10px;">
+            <p>Ujistěte se, že chcete balík odeslat z výdejního místa: <strong>${escapeHtml(chosenPlace.fullName)}</strong>.</p>
+          </div>
+          <div class="btn-row-2">
+            <button type="button" id="modalChangeBtn" class="btn btn-gray">Změnit místo</button>
+            <button type="button" id="modalAgreeBtn" class="btn btn-green">Souhlasím</button>
+          </div>
+        `);
+
+        document.getElementById("modalChangeBtn").addEventListener("click", closeModal);
+        document.getElementById("modalAgreeBtn").addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Ukládám…";
+          try {
+            const isChange = Boolean(userState.faze1_nekdy_ulozeno);
+            const prefix = isChange ? "Změna podacího místa: " : "Volba podacího místa: ";
+            // Název místa se ukládá přímo do textu kroku (admin si jej nestahuje dynamicky)
+            await logResendStep(`${prefix}${chosenPlace.fullName}`);
+
+            await saveUserState({
+              vybrane_misto_key: chosenPlace.key,
+              vybrane_misto_nazev: chosenPlace.fullName,
+              faze1_hotovo: true,
+              faze1_nekdy_ulozeno: true
+            });
+
+            isEditingPhase1 = false;
+            tempSelectedPlaceKey = null;
+            closeModal();
+            renderAll();
+          } catch (err) {
+            console.error("Chyba ukládání Fáze 1:", err);
+            alert("Nepodařilo se uložit volbu do databáze. Zkuste to prosím znovu.");
+            btn.disabled = false;
+            btn.textContent = "Souhlasím";
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // FÁZE 2: VYZVEDNUTÍ BALÍKU (8 KROKŮ + KAMERA + BASE64 DO FIREBASE)
+    // =========================================================================
+    function renderPhase2() {
+      const done = Boolean(userState.faze2_hotovo);
+      phase2Card.classList.toggle("completed", done);
+      phase2Badge.textContent = done ? "Hotovo ✓" : "Připraveno";
+
+      phase2Body.innerHTML = `
+        <p class="phase-text">
+          Dostavte se k PPL boxu Dub nad Moravou - najdete jej za rohem obecního úřadu / Coopu. Kde se nachází: Venku. Pokračujte rovně kolem Coopu jakoby směrem k benzínce. Na konci parkoviště před Coopem (na konci budovy na rohu) vpravo uvidíte PPL Box.
+        </p>
+        <div class="guide-images">
+          <img class="guide-image" src="obrazek1.png" alt="Poloha PPL boxu Dub nad Moravou - obrázek 1" />
+          <img class="guide-image" src="obrazek2.png" alt="Poloha PPL boxu Dub nad Moravou - obrázek 2" />
+        </div>
+        ${
+          done
+            ? `
+              <div class="done-banner">
+                <span class="done-banner-icon">${CHECK_SVG}</span>
+                <span>Fáze 2 je dokončena. Zásilka je vyzvednuta a připravena k odeslání.</span>
+              </div>
+            `
+            : `<button type="button" id="startPhase2Btn" class="btn btn-primary btn-full">Stojím u boxu</button>`
+        }
+      `;
+
+      const btn = document.getElementById("startPhase2Btn");
+      if (btn) {
+        btn.addEventListener("click", () => runPhase2Step(1));
+      }
+    }
+
+    // Zmenšení (pouze pokud je fotka příliš velká) a převod na kvalitní Base64 JPEG pro bezpečné uložení do Firebase RTDB
+    function captureVideoToBase64(videoEl) {
+      const srcW = videoEl.videoWidth;
+      const srcH = videoEl.videoHeight;
+      const maxDim = 1600;
+      let targetW = srcW;
+      let targetH = srcH;
+
+      if (srcW > maxDim || srcH > maxDim) {
+        if (srcW >= srcH) {
+          targetW = maxDim;
+          targetH = Math.round((srcH * maxDim) / srcW);
+        } else {
+          targetH = maxDim;
+          targetW = Math.round((srcW * maxDim) / srcH);
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(videoEl, 0, 0, targetW, targetH);
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    // Společný fotografický krok pro Krok 5 a Krok 6 ve Fázi 2
+    function renderPhase2CameraStep({ stepNum, descriptionHtml, logTitle, fotoTyp, nextStep, warningMsg = "" }) {
+      openModal(`
+        <div class="modal-top">
+          <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+          <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+        </div>
+        <div class="modal-step-badge">Krok ${stepNum} / 8</div>
+        <div class="modal-body">
+          ${descriptionHtml}
+        </div>
+        <div id="cameraErrorSlot">
+          ${warningMsg ? `<div class="error-red">${escapeHtml(warningMsg)}</div>` : ""}
+        </div>
+        <div id="cameraInteractiveArea">
+          <div class="btn-stack">
+            <button type="button" id="openCameraBtn" class="btn btn-primary btn-full">Vyfotit nyní</button>
+          </div>
+        </div>
+      `, { allowCloseButton: true });
+
+      const errorSlot = document.getElementById("cameraErrorSlot");
+      const interactiveArea = document.getElementById("cameraInteractiveArea");
+
+      async function launchRearCamera() {
+        errorSlot.innerHTML = "";
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          errorSlot.innerHTML = `<div class="error-red">Je nutné povolit kameru, bez toho nelze fotit!</div>`;
+          return;
+        }
+
+        try {
+          stopCamera();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          activeCameraStream = stream;
+
+          interactiveArea.innerHTML = `
+            <div class="camera-stage">
+              <video id="liveCameraVideo" class="camera-video" autoplay playsinline muted></video>
+            </div>
+            <div class="btn-stack">
+              <button type="button" id="shutterBtn" class="btn btn-green btn-full">Vyfotit</button>
+            </div>
+          `;
+
+          const videoEl = document.getElementById("liveCameraVideo");
+          videoEl.srcObject = stream;
+          await videoEl.play();
+
+          document.getElementById("shutterBtn").addEventListener("click", () => {
+            if (!videoEl.videoWidth || !videoEl.videoHeight) return;
+            const photoBase64 = captureVideoToBase64(videoEl);
+            stopCamera();
+
+            interactiveArea.innerHTML = `
+              <div style="margin-top: 12px;">
+                <img class="camera-preview-img" src="${photoBase64}" alt="Pořízená fotografie štítku" />
+                <div class="quality-question">Je vyfocen kvalitně?</div>
+              </div>
+              <div class="btn-row-2">
+                <button type="button" id="retakeBtn" class="btn btn-danger-soft">Spíš ne</button>
+                <button type="button" id="acceptPhotoBtn" class="btn btn-green">Ano</button>
+              </div>
+            `;
+
+            document.getElementById("retakeBtn").addEventListener("click", () => {
+              renderPhase2CameraStep({
+                stepNum,
+                descriptionHtml,
+                logTitle,
+                fotoTyp,
+                nextStep,
+                warningMsg: "Pokuste se vyfotit foto kvalitně, aby šly údaje ze štítku na balíku číst."
+              });
+            });
+
+            document.getElementById("acceptPhotoBtn").addEventListener("click", async (e) => {
+              const btn = e.currentTarget;
+              btn.disabled = true;
+              btn.textContent = "Ukládám fotku…";
+              try {
+                await logResendStep(logTitle, {
+                  foto: photoBase64,
+                  foto_typ: fotoTyp
+                });
+                runPhase2Step(nextStep);
+              } catch (err) {
+                console.error("Chyba ukládání fotografie:", err);
+                alert("Nepodařilo se uložit fotografii do databáze. Zkuste to prosím znovu.");
+                btn.disabled = false;
+                btn.textContent = "Ano";
+              }
+            });
+          });
+        } catch (err) {
+          console.error("Chyba přístupu ke kameře:", err);
+          stopCamera();
+          errorSlot.innerHTML = `<div class="error-red">Je nutné povolit kameru, bez toho nelze fotit!</div>`;
+        }
+      }
+
+      document.getElementById("openCameraBtn").addEventListener("click", launchRearCamera);
+    }
+
+    function runPhase2Step(step) {
+      const pinVyzvednuti = zakladniData.P_kod_vyzvednuti && zakladniData.P_kod_vyzvednuti.trim()
+        ? zakladniData.P_kod_vyzvednuti.trim()
+        : "(zatím nezadáno)";
+
+      if (step === 1) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 1 / 8</div>
+          <div class="modal-body">
+            <p>Stiskněte na boxu kulaté tlačítko označené textem „Aktivace klávesnice“. Nebojte se na něj zatlačit. Po stisknutí se zapne a rozsvítí displej na boxu.</p>
+            <p>Na displeji se Vám ukáže menu 1 = vyzvednutí zásilky, 2 = odeslání zásilky.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p2NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p2NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Aktivace klávesnice");
+          runPhase2Step(2);
+        });
+        return;
+      }
+
+      if (step === 2) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 2 / 8</div>
+          <div class="modal-body">
+            <p>Stiskněte na klávesnici na boxu číslo 1.</p>
+            <p>Na displeji se Vám ukáže pokyn pro zadání PIN kódu.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p2NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p2NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Zahájen výdej zásilky");
+          runPhase2Step(3);
+        });
+        return;
+      }
+
+      if (step === 3) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 3 / 8</div>
+          <div class="modal-body">
+            <p>Zadejte na klávesnici přesně tento PIN kód: <strong>${escapeHtml(pinVyzvednuti)}</strong>. Následně zadaný PIN potvrďte stisknutím tlačítka Enter.</p>
+            <p>Otevřou se dvířka se správným balíkem.</p>
+            <p>Pokud jste náhodou udělala při psaní PINu chybu, použijte tlačítko Cancel. PIN, co píšete vidíte na displeji boxu.</p>
+          </div>
+          <div class="pin-highlight">PIN kód: ${escapeHtml(pinVyzvednuti)}</div>
+          <div class="btn-stack">
+            <button type="button" id="p2NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p2NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Zadán PIN kód pro vyzvednutí");
+          runPhase2Step(4);
+        });
+        return;
+      }
+
+      if (step === 4) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 4 / 8</div>
+          <div class="modal-body">
+            <p>Vytáhněte balík z otevřených dvířek a dvířka zavřete.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p2NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p2NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Zásilka vyzvednuta");
+          runPhase2Step(5);
+        });
+        return;
+      }
+
+      if (step === 5) {
+        renderPhase2CameraStep({
+          stepNum: 5,
+          descriptionHtml: `
+            <p>Vezměte balík a pro kontrolu správnosti vyfoťte štítek, co je nyní na balíku.</p>
+            <p>Vyfoťte jej přímo tlačítkem zde na stránce, může se vyžadovat dočasný přístup ke kameře pro vyfocení.</p>
+          `,
+          logTitle: "Záznam původního štítku a stavu balíku",
+          fotoTyp: "puvodni_stitek",
+          nextStep: 6
+        });
+        return;
+      }
+
+      if (step === 6) {
+        renderPhase2CameraStep({
+          stepNum: 6,
+          descriptionHtml: `
+            <p>Vezměte si samolepící štítek, co Vám Adam předal. Odloupněte papír zezadu štítku od Adama a samolepící štítek od Adama nalepte na balík tak, aby zakryl původní štítek. Nalepte jej co nejvíce rovně a nepokrčený.</p>
+            <p>Původní štítek na balíku je tedy překrytý štítkem od Adama, který je samolepně nalepený.</p>
+            <p>Pořiďte foto, jak jste jej nalepila - foťte přímo na této stránce.</p>
+          `,
+          logTitle: "Nalepen nový štítek na balík",
+          fotoTyp: "novy_stitek",
+          nextStep: 7
+        });
+        return;
+      }
+
+      if (step === 7) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 7 / 8</div>
+          <div class="modal-body">
+            <p>Vezměte si samolepící číslo, co Vám Adam předal. Odloupněte papír zezadu samolepícího čísla a číslo nalepte kamkoliv na balík do volného prostoru mimo štítek. Číslo stačí nalepit kamkoliv ve volném prostoru na balíku.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p2NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p2NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Zásilka očíslována");
+          runPhase2Step(8);
+        });
+        return;
+      }
+
+      if (step === 8) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Vyzvedněte zásilku z boxu</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 8 / 8</div>
+          <div class="modal-body">
+            <p>Kontrola: Na balíku je původní štítek přelepen novým (nepokrčený) a kdekoliv mimo štítek je nalepeno číslo.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p2FinishBtn" class="btn btn-green btn-full">Dokončit</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p2FinishBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          e.currentTarget.textContent = "Dokončuji…";
+          await logResendStep("Závěrečná kontrola a potvrzení");
+          await saveUserState({ faze2_hotovo: true });
+          closeModal();
+          renderAll();
+        });
+      }
+    }
+
+    // =========================================================================
+    // FÁZE 3: ODESLÁNÍ BALÍKU (BOX / PRODOM / ZUZINKA)
+    // =========================================================================
+    function renderPhase3() {
+      const done = Boolean(userState.faze3_hotovo);
+      const selectedKey = userState.vybrane_misto_key;
+
+      phase3Card.classList.toggle("completed", done);
+      phase3Badge.textContent = done ? "Hotovo ✓" : (selectedKey ? "Připraveno" : "Čeká na Fázi 1");
+
+      if (!selectedKey || !PLACES[selectedKey]) {
+        phase3Body.innerHTML = `
+          <div class="locked-note">
+            Nejprve prosím zvolte a potvrďte podací místo ve Fázi 1 výše. Poté se zde zobrazí přesný postup pro odeslání balíku.
+          </div>
+        `;
+        return;
+      }
+
+      const doneBannerHtml = `
+        <div class="done-banner">
+          <span class="done-banner-icon">${CHECK_SVG}</span>
+          <span>Fáze 3 je dokončena! Balík byl úspěšně podán${userState.faze3_misto_dokonceni ? ` (${escapeHtml(userState.faze3_misto_dokonceni)})` : ""}. Na odkazu ve WhatsAppu požádejte dnes dokončení.</span>
+        </div>
+      `;
+
+      // Varianta A: PPL Box Dub nad Moravou
+      if (selectedKey === "box") {
+        phase3Body.innerHTML = `
+          <p class="phase-text">
+            Dostavte se k PPL boxu Dub nad Moravou - najdete jej za rohem obecního úřadu / Coopu. Kde se nachází: Venku. Pokračujte rovně kolem Coopu jakoby směrem k benzínce. Na konci parkoviště před Coopem (na konci budovy na rohu) vpravo uvidíte PPL Box.
+          </p>
+          <div class="guide-images">
+            <img class="guide-image" src="obrazek1.png" alt="PPL box Dub nad Moravou - obrázek 1" />
+            <img class="guide-image" src="obrazek2.png" alt="PPL box Dub nad Moravou - obrázek 2" />
+          </div>
+          ${done ? doneBannerHtml : `<button type="button" id="startPhase3Btn" class="btn btn-primary btn-full">Stojím u boxu</button>`}
+        `;
+
+        const btn = document.getElementById("startPhase3Btn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            phase3EmailChoice = null;
+            phase3SelectedLocker = null;
+            runPhase3BoxStep(1);
+          });
+        }
+        return;
+      }
+
+      // Varianta B: PPL Prodom Šilha
+      if (selectedKey === "prodom") {
+        phase3Body.innerHTML = `
+          <p class="phase-text">
+            Dostavte se k Prodom Šilha Dub nad Moravou - najdete jej v dolní části Dubu nad Moravou. Pokračujte rovně kolem Coopu směrem k benzínce. Téměř na konci Dubu nad Moravou jej najdete.
+          </p>
+          <div class="guide-images">
+            <img class="guide-image" src="obrazek3.png" alt="Prodom Šilha Dub nad Moravou" />
+          </div>
+          ${done ? doneBannerHtml : `<button type="button" id="startPhase3Btn" class="btn btn-primary btn-full">Stojím u Prodomu / jsem v Prodomu</button>`}
+        `;
+
+        const btn = document.getElementById("startPhase3Btn");
+        if (btn) {
+          btn.addEventListener("click", () => runPhase3ShopStep("prodom", 1));
+        }
+        return;
+      }
+
+      // Varianta C: PPL Potraviny u Zuzinky
+      if (selectedKey === "zuzinka") {
+        phase3Body.innerHTML = `
+          <p class="phase-text">
+            Dostavte se k Potraviny u Zuzinky Čertoryje - to víte kde je.
+          </p>
+          <div class="guide-images">
+            <img class="guide-image" src="obrazek4.png" alt="Potraviny u Zuzinky Čertoryje" />
+          </div>
+          ${done ? doneBannerHtml : `<button type="button" id="startPhase3Btn" class="btn btn-primary btn-full">Stojím u Potraviny u Zuzinky / jsem uvnitř</button>`}
+        `;
+
+        const btn = document.getElementById("startPhase3Btn");
+        if (btn) {
+          btn.addEventListener("click", () => runPhase3ShopStep("zuzinka", 1));
+        }
+      }
+    }
+
+    // Průvodce Fáze 3 – PPL BOX (7 kroků + větvení schránek M / S / L + Alternativní krok 6)
+    function runPhase3BoxStep(step) {
+      const oCislo = zakladniData.O_cislo_zasilky && zakladniData.O_cislo_zasilky.trim()
+        ? zakladniData.O_cislo_zasilky.trim()
+        : "(zatím nezadáno)";
+      const oPin = zakladniData.O_pin_odeslani_CZ && zakladniData.O_pin_odeslani_CZ.trim()
+        ? zakladniData.O_pin_odeslani_CZ.trim()
+        : "(zatím nezadáno)";
+
+      if (step === 1) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 1 / 7</div>
+          <div class="modal-body">
+            <p>Stiskněte na boxu kulaté tlačítko označené textem „Aktivace klávesnice“. Nebojte se na něj zatlačit. Po stisknutí se zapne a rozsvítí displej na boxu.</p>
+            <p>Na displeji se Vám ukáže menu 1 = vyzvednutí zásilky, 2 = odeslání zásilky.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p3NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p3NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Aktivace klávesnice | PPL Box Dub nad Moravou, Brodecká 1");
+          runPhase3BoxStep(2);
+        });
+        return;
+      }
+
+      if (step === 2) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 2 / 7</div>
+          <div class="modal-body">
+            <p>Stiskněte číslo 2 na boxu pro odeslání zásilky.</p>
+            <p>Box následně zobrazí pokyn pro skenování nebo zadání zásilky.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p3NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p3NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Zahájeno odeslání zásilky | PPL Box Dub nad Moravou, Brodecká 1");
+          runPhase3BoxStep(3);
+        });
+        return;
+      }
+
+      if (step === 3) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 3 / 7</div>
+          <div class="modal-body">
+            <p>Pod klávesnicí na boxu se nachází takový černý rámeček. Vezměte balík a do rámečku namiřte a přibližte čárový kód na štítku. Pokud se Vám to takto dělat nechce nebo to nefunguje, dle displeje boxu můžete i zadat číslo na klávesnici.</p>
+          </div>
+          <div class="info-subbox">
+            <div>Pokud nechcete skenovat balík na boxu nebo to nefunguje, podívejte se na pokyn na boxu. Dle pokynů na boxu pokračujte k zadání čísla nebo SmartPINu:</div>
+            <div style="margin-top: 6px; font-weight: 600;">Dodržte pokyn na displeji a poté můžete zadat číslo nebo PIN na klávesnici:</div>
+            <div class="code-line">Číslo na klávesnici: ${escapeHtml(oCislo)}</div>
+            <div class="code-line">SmartPIN (pokud jej box vyžaduje): ${escapeHtml(oPin)}</div>
+          </div>
+          <div class="small-muted-box">
+            Zkuste s tím bojovat, případně si přečtěte pokyn na displeji boxu a dle pokynů zkuste přejít k zadání čísla viz výše a po zadání pokračujte dál.
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p3NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p3NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep("Sken zásilky nebo ruční zadání | PPL Box Dub nad Moravou, Brodecká 1");
+          runPhase3BoxStep(4);
+        });
+        return;
+      }
+
+      if (step === 4) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 4 / 7</div>
+          <div class="modal-body">
+            <p>Po naskenování balíku nebo zadání čísla (nebo SmartPINu) z předchozího kroku (po zadání čísla případně potvrzení Enterem). Nyní bude na displeji uvedena nějaká e-mailová adresa - stiskněte Enter.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="emailNoBtn" class="btn btn-gray btn-full">Box e-mailovou adresu neukázal, když ji ukáže někdy později, tak stisknu Enter</button>
+            <button type="button" id="emailYesBtn" class="btn btn-primary btn-full">Box ukázal e-mailovou adresu a stiskla jsem Enter</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        const handleEmailChoice = async (choiceText, btnEl) => {
+          btnEl.disabled = true;
+          phase3EmailChoice = choiceText;
+          await logResendStep(`Potvrzení e-mailové adresy: ${choiceText}`);
+          // Při vstupu do kroku 5 zaevidujeme úvodní otevření schránky M
+          await logResendStep("Volba schránky v boxu: Otevření schránky velikosti M");
+          runPhase3BoxStep(5);
+        };
+
+        document.getElementById("emailNoBtn").addEventListener("click", (e) =>
+          handleEmailChoice("Box e-mailovou adresu neukázal", e.currentTarget)
+        );
+        document.getElementById("emailYesBtn").addEventListener("click", (e) =>
+          handleEmailChoice("Box ukázal e-mailovou adresu a stiskla jsem Enter", e.currentTarget)
+        );
+        return;
+      }
+
+      // KROK 5: Plná stavová logika schránek M -> (vleze / L / S -> L / Alternativní krok 6)
+      if (step === 5) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 5 / 7</div>
+          <div class="modal-body">
+            <p>Box se Vás nyní zeptá na velikost přihrádky písmen S, M, L. Stiskněte na klávesnici písmeno M.</p>
+            <p>Otevřou se dvířka boxu. Zkuste, zda se tam zásilka vleze.</p>
+          </div>
+          <div id="lockerBranchArea"></div>
+        `, { allowCloseButton: true });
+
+        const branchArea = document.getElementById("lockerBranchArea");
+
+        // Výchozí stav M
+        function showBranchM() {
+          branchArea.innerHTML = `
+            <div class="btn-stack">
+              <button type="button" id="mFitsBtn" class="btn btn-green btn-full">Zásilka se tam vleze</button>
+              <button type="button" id="mNoFitBtn" class="btn btn-warning-soft btn-full">Zásilka se tam nevleze</button>
+              <button type="button" id="mFullBtn" class="btn btn-danger-soft btn-full">Box píše, že nemá volnou schránku</button>
+            </div>
+          `;
+
+          document.getElementById("mFitsBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            phase3SelectedLocker = "M";
+            await logResendStep("Zvoleno: Schránka M | PPL Box Dub nad Moravou, Brodecká 1");
+            runPhase3BoxStep(6);
+          });
+
+          document.getElementById("mNoFitBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await logResendStep("Schránka M je malá - přesměrování na schránku L");
+            showBranchL();
+          });
+
+          document.getElementById("mFullBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await logResendStep("Schránka M je plná - přesměrování na schránku S");
+            showBranchS();
+          });
+        }
+
+        // Větev S (pokud M nemá volnou schránku)
+        function showBranchS() {
+          branchArea.innerHTML = `
+            <hr class="ios-divider" />
+            <div class="branch-highlight">
+              Pokud box hlásí, že nemá volnou schránku, tak:
+              <ol>
+                <li>Postupujte dle pokynů na displeji boxu</li>
+                <li>Box Vám umožní znovu vybrat písmena S, M, L. Stiskněte na klávesnici písmeno S</li>
+                <li>Otevře se automaticky jiná schránka - zkuste, zda se tam balík vleze</li>
+              </ol>
+            </div>
+            <div class="btn-stack">
+              <button type="button" id="sFitsBtn" class="btn btn-green btn-full">Po stisknutí S se do schránky zásilka vleze</button>
+              <button type="button" id="sNoFitBtn" class="btn btn-warning-soft btn-full">Po stisknutí S se do schránky zásilka NEvleze</button>
+              <button type="button" id="sFullBtn" class="btn btn-danger-soft btn-full">Po stisknutí S box napsal, že nemá volnou schránku</button>
+            </div>
+          `;
+          modalCard.scrollTop = modalCard.scrollHeight;
+
+          document.getElementById("sFitsBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            phase3SelectedLocker = "S";
+            await logResendStep("Zvoleno: Schránka S | PPL Box Dub nad Moravou, Brodecká 1");
+            runPhase3BoxStep(6);
+          });
+
+          document.getElementById("sNoFitBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await logResendStep("Schránka S je malá - přesměrování na schránku L");
+            showBranchL();
+          });
+
+          document.getElementById("sFullBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await logResendStep("Schránka S je plná - přesměrování na schránku L");
+            showBranchL();
+          });
+        }
+
+        // Větev L (pokud se balík nevleze do M, nevleze do S nebo S je plná)
+        function showBranchL() {
+          branchArea.innerHTML = `
+            <hr class="ios-divider" />
+            <div class="branch-highlight">
+              Pokud se zásilka nijak do otevřených dvířek nevleze, tak:
+              <ol>
+                <li>Stiskněte na klávesnici Cancel</li>
+                <li>Box Vás vyzve zavřít otevřená dvířka - zavřete je</li>
+                <li>Box Vám umožní znovu vybrat písmena S, M, L. Stiskněte na klávesnici písmeno L</li>
+                <li>Otevře se automaticky větší schránka - zkuste, zda se tam balík vleze. Tam se vlést musí!</li>
+              </ol>
+            </div>
+            <div class="btn-stack">
+              <button type="button" id="lFitsBtn" class="btn btn-green btn-full">Po stisknutí L se do větší schránky zásilka vleze</button>
+              <button type="button" id="lFullBtn" class="btn btn-danger-soft btn-full">Po stisknutí L box napsal, že nemá volnou schránku</button>
+            </div>
+          `;
+          modalCard.scrollTop = modalCard.scrollHeight;
+
+          document.getElementById("lFitsBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            phase3SelectedLocker = "L";
+            await logResendStep("Zvoleno: Schránka L | PPL Box Dub nad Moravou, Brodecká 1");
+            runPhase3BoxStep(6);
+          });
+
+          document.getElementById("lFullBtn").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await logResendStep("Schránka L je plná - zrušení odeslání PPL boxem. Zásilka bude odeslána jiným způsobem.");
+            runPhase3BoxStep("alt6");
+          });
+        }
+
+        showBranchM();
+        return;
+      }
+
+      // ALTERNATIVNÍ KROK 6 (box plný / žádná vhodná schránka)
+      if (step === "alt6") {
+        let altChoiceKey = null;
+
+        function renderAlt6Modal(showErr = false) {
+          openModal(`
+            <div class="modal-top">
+              <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+              <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+            </div>
+            <div class="modal-step-badge" style="background: rgba(255,59,48,0.12); color: #c9241b;">Krok 6 - dál už to nepůjde</div>
+            <div class="modal-body">
+              <p>Omlouváme se, ale PPL box je plný a ty schránky, které má prázdné, tak jsou malé. V tomto stavu zásilku do boxu bohužel vložit nejde a box pro odeslání nejde použít. Zvolte si jinou variantu odeslání:</p>
+            </div>
+            <div class="choice-list" style="margin-top: 14px;">
+              <button type="button" class="choice-btn ${altChoiceKey === "prodom" ? "selected" : ""}" data-alt-key="prodom">
+                <span>PPL Prodom Šilha Dub nad Moravou</span>
+                <span class="choice-check">${CHECK_SVG}</span>
+              </button>
+              <button type="button" class="choice-btn ${altChoiceKey === "zuzinka" ? "selected" : ""}" data-alt-key="zuzinka">
+                <span>PPL u Zuzinky Čertoryje</span>
+                <span class="choice-check">${CHECK_SVG}</span>
+              </button>
+            </div>
+            ${showErr ? `<div class="error-red">Zvolte prosím jednu z náhradních variant odeslání.</div>` : ""}
+            <div class="btn-stack">
+              <button type="button" id="confirmAltBtn" class="btn btn-primary btn-full">Potvrdit nové místo odeslání</button>
+            </div>
+          `, { allowCloseButton: true });
+
+          modalCard.querySelectorAll("[data-alt-key]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              altChoiceKey = btn.dataset.altKey;
+              renderAlt6Modal(false);
+            });
+          });
+
+          document.getElementById("confirmAltBtn").addEventListener("click", async (e) => {
+            if (!altChoiceKey || !PLACES[altChoiceKey]) {
+              renderAlt6Modal(true);
+              return;
+            }
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            btn.textContent = "Přepínám Fázi 3…";
+            const newPlace = PLACES[altChoiceKey];
+            await logResendStep(
+              `PPL box nemá vhodnou schránku pro odeslání zásilky nebo nedostatek kapacity. Zásilka se odesílá jiným způsobem: ${newPlace.fullName}`
+            );
+            await saveUserState({
+              vybrane_misto_key: newPlace.key,
+              vybrane_misto_nazev: newPlace.fullName,
+              faze1_hotovo: true,
+              faze1_nekdy_ulozeno: true,
+              faze3_hotovo: false
+            });
+            closeModal();
+            renderAll();
+            phase3Card.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+
+        renderAlt6Modal(false);
+        return;
+      }
+
+      if (step === 6) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 6 / 7</div>
+          <div class="modal-body">
+            <p>Vložte zásilku do otevřené schránky a zavřete ji.</p>
+            <p>Zásilka je tedy vložená ve schránce a schránku zavřete - zatlačte, aby nezůstala otevřená.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p3NextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p3NextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          const locker = phase3SelectedLocker || "M";
+          await logResendStep(`Vloženo do schránky velikosti ${locker} | PPL Box Dub nad Moravou, Brodecká 1`);
+          runPhase3BoxStep(7);
+        });
+        return;
+      }
+
+      if (step === 7) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">Odešlete zásilku PPL boxem</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 7 / 7</div>
+          <div class="modal-body">
+            <p>Kontrola: Zásilka je vložena v boxu ve schránce a schránka je plně zavřena (zkontrolujte, že je opravdu zavřena a ne jen volně přivřená, aby ji někdo kolemjdoucí neotevřel)!</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="p3FinishBtn" class="btn btn-green btn-full">Ano, schránka je zavřená a balík uvnitř - dokončit</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("p3FinishBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          e.currentTarget.textContent = "Dokončuji…";
+          await logResendStep("Potvrzeno vložení | PPL Box Dub nad Moravou, Brodecká 1");
+          await saveUserState({
+            faze3_hotovo: true,
+            faze3_misto_dokonceni: "PPL Box Dub nad Moravou, Brodecká 1"
+          });
+          closeModal();
+          renderAll();
+        });
+      }
+    }
+
+    // Průvodce Fáze 3 – PRODOM ŠILHA & POTRAVINY U ZUZINKY (2 kroky)
+    function runPhase3ShopStep(shopKey, step) {
+      const isProdom = shopKey === "prodom";
+      const modalTitle = isProdom
+        ? "Odešlete zásilku PPL na Prodom Šilha"
+        : "Odešlete zásilku PPL na Potraviny u Zuzinky";
+      const placeShort = isProdom ? "Prodom Šilha" : "Potraviny u Zuzinky";
+      const placeFull = PLACES[shopKey].fullName;
+
+      const oCislo = zakladniData.O_cislo_zasilky && zakladniData.O_cislo_zasilky.trim()
+        ? zakladniData.O_cislo_zasilky.trim()
+        : "(zatím nezadáno)";
+      const oPin = zakladniData.O_pin_odeslani_CZ && zakladniData.O_pin_odeslani_CZ.trim()
+        ? zakladniData.O_pin_odeslani_CZ.trim()
+        : "(zatím nezadáno)";
+
+      if (step === 1) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">${escapeHtml(modalTitle)}</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 1 / 2</div>
+          <div class="modal-body">
+            <p>Vyhledejte obsluhu na místě ${escapeHtml(placeShort)} (prodavače) a požádejte je, že chcete odeslat zásilku přes PPL. Zásilku jim předejte, počkejte až si ji najdou a zaevidují.</p>
+          </div>
+          <div class="info-subbox">
+            <div style="font-weight: 600;">Pokud budou vyžadovat číslo zásilky nebo PIN:</div>
+            <div class="code-line">Číslo: ${escapeHtml(oCislo)}</div>
+            <div class="code-line">SmartPIN: ${escapeHtml(oPin)}</div>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="shopNextBtn" class="btn btn-primary btn-full">Další</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("shopNextBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          await logResendStep(`Předání zásilky obsluze | ${placeFull}`);
+          runPhase3ShopStep(shopKey, 2);
+        });
+        return;
+      }
+
+      if (step === 2) {
+        openModal(`
+          <div class="modal-top">
+            <h3 class="modal-title">${escapeHtml(modalTitle)}</h3>
+            <button type="button" class="modal-close-x" aria-label="Zavřít">×</button>
+          </div>
+          <div class="modal-step-badge">Krok 2 / 2</div>
+          <div class="modal-body">
+            <p>Kontrola: Zásilku si převzalo výdejní místo a přijali ji / odnesli si ji nebo potvrdili, že je to v pořádku.</p>
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="shopFinishBtn" class="btn btn-green btn-full">Dokončit</button>
+          </div>
+        `, { allowCloseButton: true });
+
+        document.getElementById("shopFinishBtn").addEventListener("click", async (e) => {
+          e.currentTarget.disabled = true;
+          e.currentTarget.textContent = "Dokončuji…";
+          await logResendStep(`Potvrzeno podání zásilky | ${placeFull}`);
+          await saveUserState({
+            faze3_hotovo: true,
+            faze3_misto_dokonceni: placeFull
+          });
+          closeModal();
+          renderAll();
+        });
+      }
+    }
+
+    function renderAll() {
+      renderPhase1();
+      renderPhase2();
+      renderPhase3();
+    }
+
+    // Real-time posluchače Firebase
+    onValue(ref(db, "zakladni"), (snapshot) => {
+      if (snapshot.exists()) {
+        const val = snapshot.val();
+        zakladniData = {
+          P_cislo_zasilky: val.P_cislo_zasilky || "",
+          P_kod_vyzvednuti: val.P_kod_vyzvednuti || "",
+          O_cislo_zasilky: val.O_cislo_zasilky || "",
+          O_pin_odeslani_CZ: val.O_pin_odeslani_CZ || ""
+        };
+      }
+    });
+
+    onValue(ref(db, "user_state"), (snapshot) => {
+      if (snapshot.exists()) {
+        const val = snapshot.val();
+        userState = {
+          vybrane_misto_key: val.vybrane_misto_key || null,
+          vybrane_misto_nazev: val.vybrane_misto_nazev || null,
+          faze1_hotovo: Boolean(val.faze1_hotovo),
+          faze1_nekdy_ulozeno: Boolean(val.faze1_nekdy_ulozeno),
+          faze2_hotovo: Boolean(val.faze2_hotovo),
+          faze3_hotovo: Boolean(val.faze3_hotovo),
+          faze3_misto_dokonceni: val.faze3_misto_dokonceni || null
+        };
+      }
+      renderAll();
+    });
+
+    // Úvodní vykreslení
+    renderAll();
+  </script>
+</body>
+</html>
